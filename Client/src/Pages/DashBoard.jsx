@@ -15,9 +15,9 @@ const DashBoard = () => {
   const[error,setError] = useState(false);
 
   useEffect(()=>{
-    // Simulating an API call with 1 second delay
+    // Simulating an API call with 1 second delay 
     setTimeout(()=>{
-      setData(dummyAdminDashboardData);
+      setData(dummyEmployeeDashboardData);
       setLoading(false);
     }, 1000);
   },[]);
