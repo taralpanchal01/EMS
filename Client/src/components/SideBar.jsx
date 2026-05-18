@@ -1,14 +1,37 @@
 import { useState, useEffect } from "react";
 import { href, Link, useLocation } from "react-router-dom";
 import { dummyProfileData } from "../assets/assets";
-import {CalendarIcon, DollarSignIcon, FileTextIcon, LayoutGridIcon, MenuIcon, SettingsIcon, UserIcon, XIcon, ChevronRight, LogOut} from 'lucide-react'
+import {CalendarIcon, DollarSignIcon, FileTextIcon, LayoutGridIcon, MenuIcon, SettingsIcon, UserIcon, XIcon, ChevronRight, LogOut, Sun, Moon} from 'lucide-react'
 
 const SideBar = () => {
     const {pathname} = useLocation();
     console.log(pathname);
     
-    const[username,setUsername]=useState("");
-    const[mobileOpen,setMobileOpen] = useState(false);
+    const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
+    const [username, setUsername] = useState("");
+    const [mobileOpen, setMobileOpen] = useState(false);
+
+    useEffect(() => {
+        const handleThemeChange = () => {
+            setTheme(localStorage.getItem('theme') || 'light');
+        };
+        window.addEventListener('theme-change', handleThemeChange);
+        return () => window.removeEventListener('theme-change', handleThemeChange);
+    }, []);
+
+    const toggleTheme = () => {
+        const currentTheme = localStorage.getItem('theme') || 'light';
+        const nextTheme = currentTheme === 'dark' ? 'light' : 'dark';
+        
+        if (nextTheme === 'dark') {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+        
+        localStorage.setItem('theme', nextTheme);
+        window.dispatchEvent(new Event('theme-change'));
+    };
 
     const role = "" || "EMPLOYEE"
     const navItems = [
@@ -99,10 +122,23 @@ const SideBar = () => {
                 </div>
             </div>
             
-            {/* logout button */}
-            <div className="p-4 mt-auto border-t border-white/10">
-                <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-3 w-full rounded-xl text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition-all duration-200">
-                    <LogOut className="size-5" />
+            {/* theme toggle and logout button */}
+            <div className="p-4 mt-auto border-t border-white/10 space-y-1.5">
+                <button onClick={toggleTheme} className="flex items-center gap-3 px-4 py-2.5 w-full rounded-xl text-slate-300 hover:bg-white/5 hover:text-white transition-all duration-200 cursor-pointer">
+                    {theme === 'dark' ? (
+                        <>
+                            <Sun className="size-5 text-amber-400 animate-pulse shrink-0" />
+                            <span className="font-medium">Light Mode</span>
+                        </>
+                    ) : (
+                        <>
+                            <Moon className="size-5 text-indigo-400 shrink-0" />
+                            <span className="font-medium">Dark Mode</span>
+                        </>
+                    )}
+                </button>
+                <button onClick={handleLogout} className="flex items-center gap-3 px-4 py-2.5 w-full rounded-xl text-slate-300 hover:bg-red-500/10 hover:text-red-400 transition-all duration-200 cursor-pointer">
+                    <LogOut className="size-5 shrink-0" />
                     <span className="font-medium">Logout</span>
                 </button>
             </div>
@@ -128,8 +164,8 @@ const SideBar = () => {
     </aside>
 
     {/* side bar mobile */}
-    <aside className={`lg:hidden fixed top-0 left-0 h-full w-65 bg-linear-to-b from-slate-800 to-slate-950 via-slate-900 to-slate-950 text-white shrink-0 border-r border-white/4 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 z-50`}>
-    
+    <aside className={`lg:hidden fixed top-0 left-0 h-full w-65 bg-linear-to-b from-slate-800 to-slate-950 via-slate-900 to-slate-950 text-white shrink-0 border-r border-white/4 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'} transition-transform duration-300 z-50 flex flex-col`}>
+        {sideBarContent}
     </aside>
     
     </>
