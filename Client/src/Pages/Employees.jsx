@@ -16,11 +16,11 @@ const Employees = () => {
 
   let fetchEmployee = useCallback(async () => {
     setLoading(true)
-    setEmployee(dummyEmployeeData)
+    setEmployee(dummyEmployeeData.filter((emp)=>(selectedDept ? emp.department === selectedDept : emp)))
     setTimeout(() => {
       setLoading(false)
     }, 1000);
-  }, [])
+  }, [selectedDept])  
 
   useEffect(() => {
     fetchEmployee();

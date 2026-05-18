@@ -25,10 +25,10 @@ const DashBoard = () => {
   if(loading) return <Loading />;
   if(!data) return <p className="flex items-center justify-center h-screen text-xl text-slate-700">No Data Found</p>  
 
-  if(data.role === "ADMIN"){
-    return <DashBoardData data={data} />
-  }else{
+  if(data.role === "EMPLOYEE"){
     return <EmployeeData data={data} />
+  }else{
+    return <DashBoardData data={data} />
   }
 }
 
