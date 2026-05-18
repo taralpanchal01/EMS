@@ -3,6 +3,7 @@ import { dummyLeaveData } from "../assets/assets"
 import Loading from "../components/Loading"
 import { PalmtreeIcon, PlusIcon, ThermometerIcon, UmbrellaIcon } from "lucide-react"
 import LeaveHistory from "../components/leaves/LeaveHistory"
+import ApplyLeaveModel from "../components/leaves/ApplyLeaveModel"
 
 const Leave = () => {
   const [leaves,setLeaves] = useState([])
@@ -76,7 +77,8 @@ const Leave = () => {
         )
       }
       <LeaveHistory leaves={leaves} isAdmin={isAdmin} onUpdate={fetchLeaves} />
-      </div>
+      <ApplyLeaveModel open={showModel} onClose={()=> setShowModel(false)} onSucess={() => {fetchLeaves();}}/>
+    </div>
   )
 }
 
