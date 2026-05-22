@@ -1,6 +1,6 @@
-import Employee from "../models/employee"
+import Employee from "../models/employee.js"
 import bcrypt from "bcrypt"
-import User from "../models/User";
+import User from "../models/User.js";
 // get Employee
 // GET /api/employees
 
@@ -153,7 +153,7 @@ let deleteEmployee = async(req,res)=>{
     }
 }
 
-module.exports = {
+export {
     getEmployee,
     createEmployee,
     updateEmployee,

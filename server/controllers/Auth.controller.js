@@ -2,7 +2,7 @@
 // login for emploee and admin 
 // post /api/auth/login
 
-import User from "../models/User"
+import User from "../models/User.js"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 
@@ -121,11 +121,4 @@ export let changePassword = async(req,res)=>{
         })
         
     }
-}
-
-
-module.exports = {
-    login,
-    getSession,
-    changePassword
-}
+}

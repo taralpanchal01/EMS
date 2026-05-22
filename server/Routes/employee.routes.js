@@ -4,8 +4,8 @@ import {
     createEmployee,
     updateEmployee,
     deleteEmployee
-} from '../controllers/employee.controller'
-import { protect, protectAdmin } from '../middleware/auth'
+} from '../controllers/employee.controller.js'
+import { protect, protectAdmin } from '../middleware/auth.js'
 
 const employeeRouter = Router()
 

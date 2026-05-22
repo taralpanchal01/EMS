@@ -2,7 +2,7 @@
 // get profile 
 // get /api / profile
 
-import Employee from "../models/employee"
+import Employee from "../models/employee.js"
 
 export const getProfile = async (req, res) => {
     try {

@@ -1,7 +1,7 @@
 // clock in out for emolyee 
 // post api /api/attendance
-import Attendance from "../models/attendanse"
-import Employee from "../models/employee"
+import Attendance from "../models/attendanse.js"
+import Employee from "../models/employee.js"
 
 export let clockInOut = async (req, res) => {
     try {

@@ -4,8 +4,8 @@ import {
     login,
     getSession,
     changePassword
-} from '../controllers/AUTH.CONTROLLER.JS'
-import { protect } from '../middleware/auth'
+} from '../controllers/Auth.controller.js'
+import { protect } from '../middleware/auth.js'
 
 const authRouter = Router()
 

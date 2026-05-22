@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import { DEPARTMENTS } from "../constants/department";
+import { DEPARTMENTS } from "../constants/department.js";
 
 let employeeSchema = new mongoose.Schema({
     userId: {
