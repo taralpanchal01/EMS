@@ -1,7 +1,7 @@
 // create levae 
 // post api leave
 
-import Employee from "../models/employee.js"
+import Employee from "../models/Employee.js"
 import LeaveApplication from "../models/LeaveApplication.js"
 
 export let createLeave = async (req, res) => {
