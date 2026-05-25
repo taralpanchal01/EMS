@@ -1,7 +1,7 @@
 import dotenv from "dotenv"
 import { connectDB } from "./config/db.js"
 import bcrypt from "bcrypt"
-import User from "./models/User.js"
+import User from "./models/"
 dotenv.config()
 
 const TemporaryPassword = "admin123"

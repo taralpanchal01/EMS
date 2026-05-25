@@ -66,6 +66,6 @@ let employeeSchema = new mongoose.Schema({
 
 }, {timestamps:true})
 
-let Employee = mongoose.models.Employee || mongoose.model("Employee", employeeSchema)
+let employee = mongoose.models.Employee || mongoose.model("Employee", employeeSchema)
 
-export default Employee
+export default employee

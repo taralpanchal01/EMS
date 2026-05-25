@@ -16,9 +16,9 @@ import { inngest, functions } from "./inngest/index.js"
 
 dotenv.config();
 
-connectDB();
+connectDB().catch(err => console.log(err));
 
-
+const PORT = process.env.PORT || 5000;
 
 const app = express();
 app.use(multer().none());
@@ -38,5 +38,11 @@ app.use("/api/inngest", serve({ client: inngest, functions }));
 app.get("/", (req, res) => {
     res.send("Server is running");
 });
+
+if (process.env.NODE_ENV !== "production") {
+  app.listen(PORT, () => {
+    console.log(`Server running on ${PORT}`);
+  });
+}
 
 export default app;
