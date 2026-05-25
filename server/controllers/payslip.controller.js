@@ -2,7 +2,7 @@
 // post api/payslip 
 
 import Payslip from "../models/payslip.js";
-import Employee from "../models/Employee.js";
+import Employee from "../models/employee.js";
 export const createPayslip = async (req, res) => {
     try {
         let { employeeId, month, year, basicSalary, allowances, deductions, netSalary } = req.body;

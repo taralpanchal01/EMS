@@ -1,5 +1,6 @@
 // clock in out for emolyee 
 // post api /api/attendance
+import { inngest } from "../inngest/index.js"
 import Attendance from "../models/attendanse.js"
 import Employee from "../models/employee.js"
 
@@ -39,6 +40,16 @@ export let clockInOut = async (req, res) => {
                 checkin: now,
                 status: isLate ? "LATE" : "PRESENT",
             })
+
+            await inngest.send({
+                name:"employee/check-out",
+                data:{
+                    employeeId:employee._id,
+                    attendanceId:attendace._id,
+                    
+                }
+            })
+
             return res.json({
                 success: true,
                 type: "CHECK_IN",

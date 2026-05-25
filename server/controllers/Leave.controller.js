@@ -1,7 +1,7 @@
 // create levae 
 // post api leave
 
-import Employee from "../models/Employee.js"
+import Employee from "../models/employee.js"
 import LeaveApplication from "../models/LeaveApplication.js"
 
 export let createLeave = async (req, res) => {
@@ -53,6 +53,13 @@ export let createLeave = async (req, res) => {
             endDate:new Date(endDate),
             reason,
             status: "PENDING",
+        })
+
+        await inngest.send({
+            name:"leave/pending",
+            data:{
+                LeaveApplicationId:leave._id,         
+            }
         })
         
         return res.json({
