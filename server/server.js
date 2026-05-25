@@ -10,6 +10,7 @@ import profileRouter from "./Routes/profile.routes.js";
 import attendanceRouter from "./Routes/attendance.routes.js";
 import leaveRouter from "./Routes/leave.routes.js";
 import paySlipsRoutes from "./Routes/paySlips.routes.js";
+import dashboardRouter from "./Routes/dashBoard.routes.js";
 
 dotenv.config();
 
@@ -27,6 +28,7 @@ app.use("/api/auth",authRouter)
 app.use("/api/profile",profileRouter)
 app.use("/api/leaves",leaveRouter)
 app.use("/api/payslips",paySlipsRoutes)
+app.use("/api/dashboard",dashboardRouter)
 
 
 app.use("/api/attendance",attendanceRouter)
