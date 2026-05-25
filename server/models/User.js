@@ -17,6 +17,6 @@ let userSchema = new mongoose.Schema({
     },
 }, {timestamps:true})
 
-let user = mongoose.models.User || mongoose.model("User", userSchema)
+let User = mongoose.models.User || mongoose.model("User", userSchema)
 
-export default user
+export default User
