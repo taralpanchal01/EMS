@@ -2,7 +2,7 @@
 // login for emploee and admin 
 // post /api/auth/login
 
-import User from ".User.js"
+import User from "../models/User.js"
 import bcrypt from "bcrypt"
 import jwt from "jsonwebtoken"
 
