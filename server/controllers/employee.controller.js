@@ -1,6 +1,6 @@
 import Employee from "../models/employee.js"
 import bcrypt from "bcrypt"
-import User from "../models/user.js";
+import User from ".User.js";
 // get Employee
 // GET /api/employees
 

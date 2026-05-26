@@ -4,7 +4,7 @@
 // get / api /dashboard
 
 import Attendance from "../models/attendanse.js"
-import LeaveApplication from "../models/leaveApplication.js"
+import LeaveApplication from "../models/LeaveApplication.js"
 import Employee from "../models/employee.js"
 import { DEPARTMENTS } from "../constants/department.js"
 import Payslip from "../models/payslip.js"

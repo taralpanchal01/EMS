@@ -2,7 +2,7 @@
 // post api leave
 
 import Employee from "../models/employee.js"
-import LeaveApplication from "../models/leaveApplication.js"
+import LeaveApplication from "../models/LeaveApplication.js"
 
 export let createLeave = async (req, res) => {
     try {
