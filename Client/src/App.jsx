@@ -13,6 +13,7 @@ import PrintPaySlip from './Pages/PrintPaySlip'
 const App = () => {
   return (
     <>
+    <Toaster />
     <Routes>
       <Route path='/login' element={<LoginLanding/>}/>
       <Route path='/login/admin' element={<LoginForm roll="admin" title="Admin Portal" subtitle="Complete access to manage the workforce, oversee leave requests, and handle payroll operations"/>}/>

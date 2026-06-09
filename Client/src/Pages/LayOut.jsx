@@ -1,6 +1,11 @@
-import { Outlet } from "react-router-dom"
+import { Navigate, Outlet } from "react-router-dom"
 import SideBar from "../components/SideBar"
+import { useAuth } from "../context/auth.context"
+import Loading from "../components/Loading"
 const LayOut = () => {
+  const {user,loading} = useAuth()
+  if(loading) return <Loading />
+  if(!user) return <Navigate to="/login" />
   return (
     <div className="flex h-screen bg-linear-to-br from-slate-50 via-white to-indigo-50/30">
        <SideBar />

@@ -35,8 +35,8 @@ export const getDashboard = async (req, res) => {
                 role: "ADMIN",
                 totalEmployees,
                 totalDepartments: DEPARTMENTS.length,
-                todayAttendance,
-                pendingLeaves,
+                todayAttendance: totalLeaves,
+                pendingLeaves: totalPendingLeaves,
             })
         } else {
 

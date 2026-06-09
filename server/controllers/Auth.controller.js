@@ -16,10 +16,10 @@ export let login = async (req, res) => {
                 message: "Missing required fields"
             })
         }
-        const user = User.findOne({ email })
+        const user = await User.findOne({ email })
         if (!user) return res.status(404).json({ error: "User not found" })
 
-        if (role_type === "admin" && user.role !== "ADMIN") {
+        if (role_type.toLowerCase() === "admin" && user.role !== "ADMIN") {
             return res.status(404).json({
                 success: false,
                 message: "not authorized"
@@ -27,7 +27,7 @@ export let login = async (req, res) => {
 
         }
 
-        if (role_type === "employee" && user.role !== "EMPLOYEE") {
+        if (role_type.toLowerCase() === "employee" && user.role !== "EMPLOYEE") {
             return res.status(404).json({
                 success: false,
                 message: "not authorized"

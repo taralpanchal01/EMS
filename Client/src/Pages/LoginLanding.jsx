@@ -1,8 +1,15 @@
 import { Link } from "react-router-dom";
 import LoginLeftSide from "../components/LoginLeftSide";
 import { Shield, ArrowRight, User } from 'lucide-react';
-
+import { useAuth } from "../context/auth.context";
+import Loading from "../components/Loading";
+import { Navigate } from "react-router-dom";
 const LoginLanding = ({ title, subtitle }) => {
+
+    const {user,loading}=useAuth()
+    if(loading) return <Loading />
+    if(user) return <Navigate to="/dashboard" />
+
     const portals = [{
         to: "/login/admin",
         roll: 'admin',

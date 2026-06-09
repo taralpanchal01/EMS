@@ -1,7 +1,10 @@
 import LoginLeftSide from "./LoginLeftSide"
 import { useState } from "react"
-import { Link } from "react-router-dom"
+import { Link, useNavigate } from "react-router-dom"
 import { ArrowLeft, Eye, EyeOff } from "lucide-react"
+import { useAuth } from "../context/auth.context"
+import toast from "react-hot-toast"
+
 const LoginForm = ({ roll, title, subtitle }) => {
 
     const [email,setEmail]= useState("");
@@ -10,11 +13,24 @@ const LoginForm = ({ roll, title, subtitle }) => {
     const [loading,setLoading]=useState(false);
     const [error,setError]=useState("");
 
+    const {login} = useAuth();
+    const navigate = useNavigate();
+
     const handleLogin= async(e)=>{
         e.preventDefault();
+        setError("");
         setLoading(true);
-        console.log(email,password);
-        setLoading(false);
+        try{
+            const user = await login({email,password,role_type:roll.toUpperCase()});
+            toast.success("Login Success")
+            navigate("/dashboard")
+        }catch(err){
+            const message = err.response?.data?.message || err.message || "Login Failed";
+            setError(message);
+            toast.error(message);
+        }finally{
+            setLoading(false)
+        }
     }
 
   return (
