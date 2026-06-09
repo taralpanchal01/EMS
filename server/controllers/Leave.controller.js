@@ -86,11 +86,11 @@ export let getLeaves = async (req, res) => {
             const where = status ? { status } : {}
             const leaves = await LeaveApplication.find(where).populate("employeeId").sort({ createdAt: -1 })
             const data = leaves.map((l) => {
-                const obj = l.toobject()
+                const obj = l.toObject()
                 return {
                     ...obj,
                     id: obj._id.toString(),
-                    emploeeId: obj.employeeId ? obj.employeeId._id.toString() : null,
+                    employeeId: obj.employeeId ? obj.employeeId._id.toString() : null,
                 }
             })
             return res.json({

@@ -7,14 +7,17 @@ import Employee from "../models/employee.js"
 export const getProfile = async (req, res) => {
     try {
         let session = req.session
+        
+        if (session.role === "ADMIN") {
+            return res.json({
+                firstName: "Admin",
+                lastName: "",
+                email: session.email
+            })
+        }
+
         let employee = await Employee.findOne({ userId: session.userId })
         if (!employee) return res.status(404).json({ error: "Employee not found" })
-
-        return res.json({
-            firstName: "Admin",
-            lastName: "",
-            email: session.email
-        })
 
         return res.json(employee)
 

@@ -49,6 +49,7 @@ const SideBar = () => {
     ]
 
     const handleLogout = () => {
+        logout();
         window.location.href = "/login";
     };
 

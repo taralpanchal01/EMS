@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { DEPARTMENTS } from "../assets/assets"
 import { Loader2Icon } from "lucide-react"
 import api from "../api/axios"
+import toast from "react-hot-toast"
 
 
 
@@ -22,12 +23,13 @@ const EmployeeForm = ({ initialData, onSuccess, onCancel }) => {
         try{
             const url = isEditMode ? `employees/${initialData.id}` : "/employees"
             const method = isEditMode ? 'put' : 'post'
-            await api[method](url, formData)
+            const payload = Object.fromEntries(formData)
+            await api[method](url, payload)
             onSuccess ? onSuccess() : navigate("/employees")
             
         }catch(err){
             console.log(err)
-            toast.error("Error creating employee")
+            toast.error(err.response?.data?.message || "Error creating employee")
         }finally{   
             setLoading(false)
         }
