@@ -1,6 +1,7 @@
 import { CalendarDays, FileText, Loader2Icon, Send, X } from "lucide-react";
 import { useState } from "react";
-
+import { toast } from "react-hot-toast";
+import api from "../../api/axios";
 const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
 
     const [loading,setLoading] = useState(false)
@@ -11,7 +12,20 @@ const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
 
     const minDate = tomorrow.toISOString().split("T")[0]
     const handleSubmit = async(e)=>{
-        e.preventDefault();
+       setLoading(true)
+       const formData = new FormData(e.currentTarget)
+       const data = Object.fromEntries(formData.entries())
+       console.log(data)
+       try{
+        await api.post("/leaves", data)
+        onSuccess();
+        onClose()
+       }catch(err){
+        console.log(err)
+        toast.error(err.response?.data?.message || "Error applying for leave")
+       }
+
+       
     }
     
     if(!open) return null
@@ -36,11 +50,10 @@ const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
                         <FileText className="w-4 h-4 text-slate-400" />
                         <span>Leave Type</span>
                     </label>
-                    <select name="type" required className="w-full">
-                        <option value="SICK_LEAVE">Sick Leave</option>
-                        <option value="CASUAL_LEAVE">Casual Leave</option>
-                        <option value="LEAVE_WITHOUT_PAY">Leave Without Pay</option>
-                        <option value="FESTIVAL_HOLIDAY">Festival Holiday</option>
+                    <select name="leaveType" required className="w-full">
+                        <option value="SICK">Sick Leave</option>
+                        <option value="CASUAL">Casual Leave</option>
+                        <option value="ANNUAL">Annual Leave</option>
                     </select>
                 </div>
                 {/* duration */}
@@ -71,7 +84,7 @@ const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
                 {/* buttons */}
                 <div className="flex gap-3 pt-2">
                     <button type="button" onClick={onClose} className="btn-secondary flex-1">Cancel</button>
-                    <button type="submit" onClick={onClose} disabled={loading} className="btn-primary flex-1 flex items-center justify-center">
+                    <button type="submit" disabled={loading} className="btn-primary flex-1 flex items-center justify-center">
                         {loading ? <Loader2Icon className="animate-spin w-4 h-4"/>: <Send className="w-4 h-4" />}
                         {loading ? "Submitting...": "Apply Leave"}
                     </button>

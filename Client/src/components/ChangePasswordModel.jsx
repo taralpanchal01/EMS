@@ -1,6 +1,7 @@
 import { X, Lock, KeyRound } from "lucide-react"
 import { useState } from "react"
 import { toast } from "react-hot-toast"
+import api from "../api/axios"
 
 const ChangePasswordModel = ({ isOpen, onClose }) => {
     const [loading, setLoading] = useState(false)
@@ -28,13 +29,19 @@ const ChangePasswordModel = ({ isOpen, onClose }) => {
         }
 
         setLoading(true)
-        // Mock API call delay for premium feel
-        setTimeout(() => {
-            setLoading(false)
+        try {
+            await api.post("/auth/change-password", {
+                currentPassword: formData.currentPassword,
+                newPassword: formData.newPassword
+            })
             toast.success("Password updated successfully")
             setFormData({ currentPassword: "", newPassword: "", confirmPassword: "" })
             onClose()
-        }, 800)
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Failed to update password")
+        } finally {
+            setLoading(false)
+        }
     }
 
     return (

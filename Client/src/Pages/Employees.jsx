@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { dummyEmployeeData, DEPARTMENTS } from "../assets/assets";
 import { Plus, Search, X, Pencil, Trash2 } from "lucide-react";
 import EmployeeForm from "../components/EmployeeForm";
+import api from "../api/axios";
 
 const Employees = () => {
   const [employee, setEmployee] = useState([])
@@ -16,10 +17,15 @@ const Employees = () => {
 
   let fetchEmployee = useCallback(async () => {
     setLoading(true)
-    setEmployee(dummyEmployeeData.filter((emp)=>(selectedDept ? emp.department === selectedDept : emp)))
-    setTimeout(() => {
+    try{
+      const url = selectedDept ? `employees?department=${selectedDept}` : `employees`
+      const res = await api.get(url)
+      setEmployee(res.data)
+    }catch(err){
+      console.log(err)
+    }finally{
       setLoading(false)
-    }, 1000);
+    }
   }, [selectedDept])  
 
   useEffect(() => {

@@ -1,33 +1,37 @@
 import mongoose from "mongoose"
 
 let attendanceSchema = new mongoose.Schema({
-
-    email:{
-        type:String,
+    employeeId:{
+        type:mongoose.Schema.Types.ObjectId,
+        ref:"Employee",
         required:true,
-        unique:true,
     },
     date:{
         type:Date,
         required:true,
-        unique:true,
     },
-    CheckIn:{
-        type:String,
-        required:true,
-        default:"NULL",
+    checkIn:{
+        type:Date,
+        default:null,
     },
-    CheckOut:{
-        type:String,
-        required:true,
-        default:"NULL",
+    checkOut:{
+        type:Date,
+        default:null,
     },
     status:{
         type:String,
         required:true,
         enum:["PRESENT","ABSENT","LATE","HOLIDAY"],
         default:"PRESENT",
-    }  
+    },
+    workingHours:{
+        type:Number,
+        default:0,
+    },
+    dayType:{
+        type:String,
+        default:"---"
+    }
 }, {timestamps:true})
 
 attendanceSchema.index({employeeId:1,date:1}, {unique:true})

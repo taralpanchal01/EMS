@@ -4,7 +4,7 @@ import bcrypt from "bcrypt"
 import User from "./models/User.js"
 dotenv.config()
 
-const TemporaryPassword = "admin123"
+const TemporaryPassword = "Admin@123"
 async function regitserAdmin() {
     try{
         const ADMIN_EMAIL = process.env.ADMIN_EMAIL

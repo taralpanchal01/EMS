@@ -20,15 +20,15 @@ const autoCheckOut = inngest.createFunction(
         // get attendance record 
         const attendance = await Attendanse.findById(attendanceId);
 
-        if (!attendance?.CheckOut) {
+        if (!attendance?.checkOut) {
 
             const employee = await Employee.findById(employeeId);
 
             //    set reminder email 
             await sendEmail({
-                to:employee.email,
-                subject:`Reminder : Please check out from the office ${new Date().toLocaleDateString()}`,
-                body:`
+                to: employee.email,
+                subject: `Reminder : Please check out from the office ${new Date().toLocaleDateString()}`,
+                body: `
                 <div style="max-width: 600px;">
                     <h2>Hi ${employee.firstName}, 👋</h2>
                     <p style="font-size: 16px;">You have a check-in in ${employee.department} today:</p>
@@ -47,9 +47,9 @@ const autoCheckOut = inngest.createFunction(
 
             attendance = await Attendanse.findById(attendanceId);
 
-            if (!attendance?.CheckOut) {
-                attendance.CheckOut = new Date(attendance.checkIn).getTime() + 4 * 60 * 60 * 1000;
-                attendance.workingHours = "4 Hours";
+            if (!attendance?.checkOut) {
+                attendance.checkOut = new Date(attendance.checkIn).getTime() + 4 * 60 * 60 * 1000;
+                attendance.workingHours = 4;
                 attendance.dayType = "Half Day";
                 attendance.status = "LATE";
                 await attendance.save();
@@ -74,9 +74,9 @@ const leaveApplicationReminder = inngest.createFunction(
             const employee = await Employee.findById(leaveApplication.employeeId);
             //    set reminder email 
             await sendEmail({
-                to:process.env.ADMIN_EMAIL,
-                subject:`Leave Application Reminder`,
-                body:`
+                to: process.env.ADMIN_EMAIL,
+                subject: `Leave Application Reminder`,
+                body: `
                 <div style="max-width: 600px;">
                 <h2>Hi Admin, 👋</h2>
                 <p style="font-size: 16px;">You have a leave application in ${employee.department} today:</p>
@@ -95,59 +95,59 @@ const attendanceReminderCron = inngest.createFunction(
     { id: "attendance-reminder-cron", triggers: [{ cron: "0 0 6 * * * " }] },
     async ({ step }) => {
 
-        const today = await step.run("get-today-date",()=> {
-            const startUtc = new Date().toLocaleDateString("en-CA",{
-                timeZone:"Asia/Ahmedabad",
-            })  + "T00:00:00.000Z";
-            const endUtc = new Date(startUtc.getTime() + 24*60*60*1000)
+        const today = await step.run("get-today-date", () => {
+            const startUtc = new Date().toLocaleDateString("en-CA", {
+                timeZone: "Asia/Ahmedabad",
+            }) + "T00:00:00.000Z";
+            const endUtc = new Date(startUtc.getTime() + 24 * 60 * 60 * 1000)
 
-            return {startUtc: startUtc.toLocaleLowerCase(),endUtc:endUtc.toISOString()};
+            return { startUtc: startUtc.toLocaleLowerCase(), endUtc: endUtc.toISOString() };
         })
 
         // step 2 : Get all active
-        const activeEmployee = await step.run("get-active-employees",async ()=>{
+        const activeEmployee = await step.run("get-active-employees", async () => {
             const employees = await Employee.find({
-                isDeleted:false,
-                employmentStatus:"ACTIVE",
-                
+                isDeleted: false,
+                employmentStatus: "ACTIVE",
+
             }).lean()
-            return employees.map((emp)=>({_id:emp._id.toString(),firstName:emp.firstName,lastName:emp.lastName,email:emp.email,department:emp.department,}));
-        }) 
-        
-          const onLeaveIds = await step.run("get-on-leave-ids",async()=> {
+            return employees.map((emp) => ({ _id: emp._id.toString(), firstName: emp.firstName, lastName: emp.lastName, email: emp.email, department: emp.department, }));
+        })
+
+        const onLeaveIds = await step.run("get-on-leave-ids", async () => {
             const leaves = await LeaveApplication.find({
-                status:"APPROVED",
-                startDate:{
-                    $lte:today.endUtc,
+                status: "APPROVED",
+                startDate: {
+                    $lte: today.endUtc,
                 },
-                endDate:{
-                    $gte:today.startUtc,
+                endDate: {
+                    $gte: today.startUtc,
                 }
             }).lean()
-            return leaves.map((l)=>l.employeeId.toString());
-          });
+            return leaves.map((l) => l.employeeId.toString());
+        });
         //   get employee id who already checked in 
 
-        const chechkedInIds = await step.run("get-checked-in-ids",async ()=>{
+        const chechkedInIds = await step.run("get-checked-in-ids", async () => {
             const attendances = await Attendanse.find({
-                date : {$gte : new Date(today.startUtc), $lt: new Date(today.endUtc)}
+                date: { $gte: new Date(today.startUtc), $lt: new Date(today.endUtc) }
             }).lean()
-            return attendances.map((a)=>a.employeeId.toString());
+            return attendances.map((a) => a.employeeId.toString());
         });
 
         // step 4 : filter out active employees who are not on leave and not checked in
 
-        const absentEmployees = activeEmployee.filter((emp)=> !onLeaveIds.includes(emp._id) && !chechkedInIds.includes(emp._id));
+        const absentEmployees = activeEmployee.filter((emp) => !onLeaveIds.includes(emp._id) && !chechkedInIds.includes(emp._id));
 
         // send reminder email to absent employees
-        if(absentEmployees.length > 0){
-            await step.run("send-reminder-emails",async ()=>{
-                const emailPromises = absentEmployees.map((emp)=>{
+        if (absentEmployees.length > 0) {
+            await step.run("send-reminder-emails", async () => {
+                const emailPromises = absentEmployees.map((emp) => {
                     // send email 
-                     sendEmail({
-                        to:emp.email,
-                        subject:"Reminder: Please check in to the office",
-                        body:`
+                    sendEmail({
+                        to: emp.email,
+                        subject: "Reminder: Please check in to the office",
+                        body: `
                         <div style="max-width: 600px; font-family: Arial, sans-serif;">
                                 <h2>Hi ${emp.firstName}, 👋</h2>
                                 <p style="font-size: 16px;">We noticed you haven't marked your attendance yet today.</p>
@@ -166,12 +166,11 @@ const attendanceReminderCron = inngest.createFunction(
                 })
             })
         }
-        return {totalActive : activeEmployee.length,absentEmployees : absentEmployees.length , onLeaveIds : onLeaveIds.length , chechkedInIds : chechkedInIds.length}
+        return { totalActive: activeEmployee.length, absentEmployees: absentEmployees.length, onLeaveIds: onLeaveIds.length, chechkedInIds: chechkedInIds.length }
     }
 );
 
 
-// Create an empty array where we'll export future Inngest functions
 export const functions = [
     autoCheckOut,
     leaveApplicationReminder,

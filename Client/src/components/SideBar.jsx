@@ -1,9 +1,12 @@
 import { useState, useEffect } from "react";
 import { href, Link, useLocation } from "react-router-dom";
 import { dummyProfileData } from "../assets/assets";
-import {CalendarIcon, DollarSignIcon, FileTextIcon, LayoutGridIcon, MenuIcon, SettingsIcon, UserIcon, XIcon, ChevronRight, LogOut, Sun, Moon} from 'lucide-react'
+import {CalendarIcon, DollarSignIcon, FileTextIcon, LayoutGridIcon, MenuIcon, SettingsIcon, UserIcon, XIcon, ChevronRight, LogOut, Sun, Moon, Loader2} from 'lucide-react'
+import { useAuth } from "../context/auth.context";
+import api from "../api/axios";
 
 const SideBar = () => {
+    const {user,loading,logout} = useAuth();
     const {pathname} = useLocation();
     console.log(pathname);
     
@@ -33,7 +36,7 @@ const SideBar = () => {
         window.dispatchEvent(new Event('theme-change'));
     };
 
-    const role = "" || "EMPLOYEE"
+    const role = user?.role;
     const navItems = [
         {name: "Dashboard",href:"/dashboard",icon:LayoutGridIcon},
         role === "ADMIN" ? 
@@ -46,11 +49,16 @@ const SideBar = () => {
     ]
 
     const handleLogout = () => {
+        logout();
         window.location.href = "/login";
     };
 
     useEffect(()=>{
-        setUsername(dummyProfileData.firstName + " " + dummyProfileData.lastName);
+        api.get('/profile').then(({data})=>{
+            if(data.firstName){
+                setUsername(`${data.firstName} ${data.lastName || ""}`.trim());
+            }
+        })
     },[]);
 
     useEffect(()=>{
@@ -92,10 +100,14 @@ const SideBar = () => {
                 <div className="px-5 pt-5 pb-2">
                     <h2 className="text-xs uppercase tracking-widest font-bold text-slate-500">Navigation</h2>
                 </div>
-
-                {/* navigation links */}
-                <div className="px-3 space-y-1">
-                    {navItems.map((item)=>{
+                {loading ? (
+                    <div className="flex items-center gap-2 text-slate-300">
+                        <Loader2Icon className="animate-spin w-4 h-4" />
+                        <span className="text-sm">Loading...</span>
+                        
+                    </div>
+                ):(
+                    navItems.map((item)=>{
                         const Icon = item.icon;
                         const isActive = pathname === item.href;
                         return (
@@ -118,7 +130,11 @@ const SideBar = () => {
                                 )}
                             </Link>
                         )
-                    })}
+                    })
+                )}
+                {/* navigation links */}
+                <div className="px-3 space-y-1">
+                    
                 </div>
             </div>
             

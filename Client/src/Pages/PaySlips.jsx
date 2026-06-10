@@ -1,20 +1,30 @@
 import { useCallback, useEffect, useState } from "react";
-import { dummyEmployeeData, dummyPayslipData } from "../assets/assets";
 import Loading from "../components/Loading";
 import PaySlipsList from "../components/paySlips/paySlipsList";
 import GeneratePayslips from "../components/paySlips/generatePayslips";
+import { useAuth } from "../context/auth.context";
+import api from "../api/axios";
+import { toast } from "react-hot-toast";
+
 const PaySlips = () => {
   const [paySlips,setPaySlips] = useState([]);
   const [loading,setLoading] = useState(true);
-  const [employee,setEmployee] = useState(null);
+  const [employees,setEmployees] = useState([]);
+  const {user} = useAuth()
 
-  const isAdmin = true;
+  const isAdmin = user?.role === "ADMIN";
 
   const fetchPaySlips = useCallback(async ()=>{
-    setPaySlips(dummyPayslipData)
-    setTimeout(() => {
-      setLoading(false)
-    }, 1000)
+      try{
+        const res =  await api.get("/payslips")
+        setPaySlips(res.data.data || [])
+      }
+      catch(err){
+        toast.error("Failed to fetch payslips data")
+      }
+      finally{
+        setLoading(false)
+      }
   },[])
 
   useEffect(()=>{
@@ -22,7 +32,11 @@ const PaySlips = () => {
   },[fetchPaySlips])
   
   useEffect(()=>{
-    if(isAdmin) setEmployee(dummyEmployeeData)
+    if(isAdmin) api.get("/employees").then((res)=>{
+      setEmployees(res.data.filter((emp) => !emp.isDeleted)  || [])
+    }).catch((err)=>{
+      toast.error("Failed to fetch employee data")
+    })
   },[isAdmin])
 
   if(loading) return <Loading />
@@ -36,7 +50,7 @@ const PaySlips = () => {
 
         </div>
         {
-          isAdmin && <GeneratePayslips onSuccess={fetchPaySlips} />
+          isAdmin && <GeneratePayslips employees={employees} onSuccess={fetchPaySlips} />
         }
       </div>
       <PaySlipsList paySlips={paySlips} isAdmin={isAdmin} />

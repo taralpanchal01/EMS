@@ -1,9 +1,9 @@
 import { Plus, X } from "lucide-react"
 import { useState, useEffect } from "react"
-import { dummyEmployeeData, dummyPayslipData } from "../../assets/assets"
 import { toast } from "react-hot-toast"
+import api from "../../api/axios"
 
-const generatePayslips = ({ onSuccess }) => {
+const generatePayslips = ({ employees = [], onSuccess }) => {
     const [isOpen, setIsOpen] = useState(false)
     const [loading, setLoading] = useState(false)
 
@@ -17,19 +17,19 @@ const generatePayslips = ({ onSuccess }) => {
 
     // Auto-fill basic salary and details when employee is selected or component loads
     useEffect(() => {
-        if (dummyEmployeeData && dummyEmployeeData.length > 0) {
-            const defaultEmp = dummyEmployeeData[0]
-            setEmployeeId(defaultEmp._id)
+        if (employees && employees.length > 0) {
+            const defaultEmp = employees[0]
+            setEmployeeId(defaultEmp.id || defaultEmp._id)
             setBasicSalary(defaultEmp.basicSalary || 0)
             setAllowances(defaultEmp.allowances || 0)
             setDeductions(defaultEmp.deductions || 0)
         }
-    }, [isOpen])
+    }, [isOpen, employees])
 
     const handleEmployeeChange = (e) => {
         const empId = e.target.value
         setEmployeeId(empId)
-        const emp = dummyEmployeeData.find(x => x._id === empId)
+        const emp = employees.find(x => (x.id || x._id) === empId)
         if (emp) {
             setBasicSalary(emp.basicSalary || 0)
             setAllowances(emp.allowances || 0)
@@ -39,44 +39,29 @@ const generatePayslips = ({ onSuccess }) => {
 
     const handleSubmit = async (e) => {
         e.preventDefault()
-        if (!employeeId) {
-            toast.error("Please select an employee")
-            return
-        }
-
         setLoading(true)
-
-        // Mock API call delay to show elegant state
-        setTimeout(() => {
-            const selectedEmp = dummyEmployeeData.find(x => x._id === employeeId)
-            const basic = parseFloat(basicSalary) || 0
-            const allow = parseFloat(allowances) || 0
-            const deduct = parseFloat(deductions) || 0
-            const net = basic + allow - deduct
-
-            const newPayslip = {
-                _id: `payslip_${Date.now()}`,
-                employeeId: employeeId,
-                month: parseInt(month),
-                year: parseInt(year),
-                basicSalary: basic,
-                allowances: allow,
-                deductions: deduct,
-                netSalary: net,
-                createdAt: new Date().toISOString(),
-                updatedAt: new Date().toISOString(),
-                id: `payslip_${Date.now()}`,
-                employee: selectedEmp
-            }
-
-            // Prepend new payslip to the dummy list so it appears at the top
-            dummyPayslipData.unshift(newPayslip)
-
-            toast.success("Payslip generated successfully!")
-            setLoading(false)
+        const formData = new FormData(e.currentTarget)
+        const data = Object.fromEntries(formData.entries())
+        
+        // Calculate netSalary
+        const basic = parseFloat(basicSalary) || 0
+        const allow = parseFloat(allowances) || 0
+        const deduct = parseFloat(deductions) || 0
+        data.netSalary = basic + allow - deduct
+        
+        console.log("Form Data:", data)
+        try{
+            await api.post("/payslips",data)
             setIsOpen(false)
-            if (onSuccess) onSuccess()
-        }, 800)
+            toast.success("Payslip generated successfully!")
+            if(onSuccess) onSuccess() 
+        }
+        catch(err){
+            toast.error(err.response?.data?.message || "Failed to generate payslip")
+        }
+        finally{
+            setLoading(false)
+        }
     }
 
     if (!isOpen) return (
@@ -117,10 +102,11 @@ const generatePayslips = ({ onSuccess }) => {
                         <select 
                             value={employeeId} 
                             onChange={handleEmployeeChange}
+                            name="employeeId"
                             required
                         >
-                            {dummyEmployeeData.map((emp) => (
-                                <option key={emp._id} value={emp._id}>
+                            {employees.map((emp) => (
+                                <option key={emp.id || emp._id} value={emp.id || emp._id}>
                                     {emp.firstName} {emp.lastName} ({emp.position})
                                 </option>
                             ))}
@@ -136,6 +122,7 @@ const generatePayslips = ({ onSuccess }) => {
                             <select 
                                 value={month} 
                                 onChange={(e) => setMonth(e.target.value)}
+                                name="month"
                                 required
                             >
                                 {[...Array(12)].map((_, i) => (
@@ -153,6 +140,7 @@ const generatePayslips = ({ onSuccess }) => {
                                 type="number" 
                                 value={year} 
                                 onChange={(e) => setYear(e.target.value)}
+                                name="year"
                                 min="2000" 
                                 max="2100"
                                 required
@@ -169,6 +157,7 @@ const generatePayslips = ({ onSuccess }) => {
                             type="number" 
                             value={basicSalary} 
                             onChange={(e) => setBasicSalary(e.target.value)}
+                            name="basicSalary"
                             placeholder="e.g. 5000"
                             required
                         />
@@ -184,6 +173,7 @@ const generatePayslips = ({ onSuccess }) => {
                                 type="number" 
                                 value={allowances} 
                                 onChange={(e) => setAllowances(e.target.value)}
+                                name="allowances"
                                 min="0"
                                 required
                             />
@@ -196,6 +186,7 @@ const generatePayslips = ({ onSuccess }) => {
                                 type="number" 
                                 value={deductions} 
                                 onChange={(e) => setDeductions(e.target.value)}
+                                name="deductions"
                                 min="0"
                                 required
                             />

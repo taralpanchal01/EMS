@@ -1,6 +1,7 @@
 import { Save, User } from "lucide-react"
 import { useState } from "react"
 import { toast } from "react-hot-toast"
+import api from "../api/axios"
 
 const ProfileForm = ({initialData, onSuccess}) => {
     const [loading, setLoading] = useState(false)
@@ -19,13 +20,16 @@ const ProfileForm = ({initialData, onSuccess}) => {
     const handleSubmit = async(e)=>{
       e.preventDefault()
       setLoading(true)
-      
-      // Mock API delay for premium feel
-      setTimeout(() => {
-          setLoading(false)
-          toast.success("Profile updated successfully")
-          if (onSuccess) onSuccess()
-      }, 800)
+      const formData = new FormData(e.currentTarget)
+      try{
+        await api.put("/profile",formData)
+        toast.success("Profile updated successfully")
+        onSuccess?.()
+      }catch(err){
+        toast.error(err.response?.data?.message || "Failed to update profile")
+      }finally{
+         setLoading(false)
+      }
     }
 
   return (

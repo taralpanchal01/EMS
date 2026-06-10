@@ -30,14 +30,13 @@ export let clockInOut = async (req, res) => {
         })
 
         const now = new Date();
-        now.setHours(0, 0, 0, 0);
 
         if (!existingAttendance) {
             const isLate = now.getTime() >= 9 && now.getMinutes() > 0;
-            const attendace = await Attendance.create({
+            const attendance = await Attendance.create({
                 employeeId: employee._id,
                 date: today,
-                checkin: now,
+                checkIn: now,
                 status: isLate ? "LATE" : "PRESENT",
             })
 
@@ -45,7 +44,7 @@ export let clockInOut = async (req, res) => {
                 name:"employee/check-out",
                 data:{
                     employeeId:employee._id,
-                    attendanceId:attendace._id,
+                    attendanceId:attendance._id,
                     
                 }
             })
@@ -56,12 +55,12 @@ export let clockInOut = async (req, res) => {
                 data: attendance
             })
         }
-        else if (!existingAttendance.checkout) {
-            const checkInTime = new Date(existingAttendance.checkin).getTime()
+        else if (!existingAttendance.checkOut) {
+            const checkInTime = new Date(existingAttendance.checkIn).getTime()
             const diffms = now.getTime() - checkInTime
-            const diffHours = Math.floor(diffms / (1000 * 60 * 60))
+            const diffHours = diffms / (1000 * 60 * 60)
 
-            existingAttendance.checkout = now
+            existingAttendance.checkOut = now
 
             // compute working hours 
 
@@ -77,7 +76,7 @@ export let clockInOut = async (req, res) => {
             else if (workinghours >= 4) dayType = "Half Day"
             else dayType = "Absent"
 
-            existingAttendance.workinghours = workinghours
+            existingAttendance.workingHours = workinghours
             existingAttendance.dayType = dayType
             await existingAttendance.save()
 

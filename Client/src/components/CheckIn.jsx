@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { Loader2Icon, LogInIcon, LogOutIcon } from "lucide-react";
+import api from "../api/axios";
+import { toast } from "react-hot-toast";
 
 const CheckIn = ({ todayRecord, onAction }) => {
     const [loading, setLoading] = useState(false);
@@ -7,10 +9,14 @@ const CheckIn = ({ todayRecord, onAction }) => {
     const handleAttendance = async () => {
         if (loading) return;
         setLoading(true);
-        setTimeout(() => {
-            setLoading(false);
-            onAction();
-        }, 1000);
+        try{
+            await api.post("/attendance")
+            onAction()
+        }
+        catch(err){
+            toast.error(err.response?.data?.message || "Error processing attendance")
+        }
+        setLoading(false)
     };
 
     const isCheckedIn = !!(todayRecord?.checkIn && !todayRecord?.checkOut) || !!todayRecord?.isCheckedIn;
@@ -59,4 +65,4 @@ const CheckIn = ({ todayRecord, onAction }) => {
     );
 };
 
-export default CheckIn;
+export default CheckIn;

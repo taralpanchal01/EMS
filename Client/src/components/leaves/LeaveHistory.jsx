@@ -1,13 +1,23 @@
 import { Check, Loader2, X } from "lucide-react"
 import { useState } from "react"
 import {format} from "date-fns"
-
+import {toast} from "react-hot-toast"
+import api from "../../api/axios"
 const LeaveHistory = ({ isAdmin, leaves = [], onUpdate }) => {
     const [Processing,setProcessing] = useState(null)
 
     let handleStatusUpdate = async(id,status)=>{
         setProcessing(id)
-           
+        try {
+            await api.put(`/leaves/${id}`,{status})
+            toast.success("Leave status updated successfully")
+            onUpdate()
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Error updating leave status")
+            
+        } finally{
+            setProcessing(null)
+        }   
     }
   return (
     <div className="card overflow-hidden">
@@ -40,7 +50,7 @@ const LeaveHistory = ({ isAdmin, leaves = [], onUpdate }) => {
                                 return (    
                                     <tr key={h._id}>
                                         {isAdmin && <td className="px-6 py-4 text-sm text-slate-600">{h.employee?.firstName} {h.employee?.lastName}</td>}
-                                        <td className="px-6 py-4 text-sm text-slate-600"><span>{h.type}</span> </td>
+                                        <td className="px-6 py-4 text-sm text-slate-600"><span>{h.leaveType}</span> </td>
                                         <td className="px-6 py-4 text-sm text-slate-500">{format(new Date(h.startDate),"MMM dd")} - {format(new Date(h.endDate),"MMM dd")}</td>
                                         <td className="px-6 py-4 max-w-xs truncate text-sm text-slate-500">{h.reason}</td>
                                         <td className="px-6 py-4 text-sm"><span className={`badge ${h.status === "APPROVED"? "badge-success" : h.status === "REJECTED"? "badge-danger" : "badge-warning"}`}>

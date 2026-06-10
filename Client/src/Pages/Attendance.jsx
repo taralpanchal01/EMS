@@ -4,6 +4,8 @@ import Loading from "../components/Loading";
 import CheckIn from "../components/CheckIn";
 import AttendanceState from "../components/AttendanceState";
 import AttendaceHistory from "../components/AttendaceHistory";
+import api from "../api/axios";
+import { toast } from "react-hot-toast";
 
 const Attendance = () => {
   const [history, setHistory] = useState([]);
@@ -11,10 +13,19 @@ const Attendance = () => {
   const [isdeleted, setIsDeleted] = useState(false);
 
   const fetchData = useCallback(async () => {
-    setHistory(dummyAttendanceData)
-    setTimeout(() => {
+    try{
+      const res =  await api.get("/attendance")
+      const json = res.data 
+      setHistory(json.data || [])
+      if(json.employee?.isDeleted){
+        setIsDeleted(true)
+      }
+    }
+    catch(err){
+      toast.error("Failed to fetch attendance data")  
+    }finally{
       setLoading(false)
-    }, 1000)
+    }
   }, [])
 
   useEffect(() => {
@@ -23,10 +34,8 @@ const Attendance = () => {
 
   if (loading) return <Loading />
 
-  const today = new Date()
-  const todayStr = today.toISOString().split('T')[0]
-  const todayRecord = history.find((record) => record.date && record.date.split('T')[0] === todayStr);
-  const presentCount = history.filter((record) => record.date === todayStr).length;
+  const todayRecord = history.find((record) => record.date && new Date(record.date).toDateString() === new Date().toDateString());
+  const presentCount = history.filter((record) => record.status === "PRESENT" || record.status === "LATE").length;
 
   return (
     <div className="animate-fade-in">
