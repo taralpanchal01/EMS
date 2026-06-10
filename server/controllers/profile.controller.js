@@ -39,7 +39,10 @@ export const updateProfile = async (req, res) => {
         if (employee.isDeleted) return res.status(400).json({ error: "employee not found" })
 
         await Employee.findByIdAndUpdate(employee._id, {
-            bio: req.body.bio
+            firstName: req.body.firstName || employee.firstName,
+            lastName: req.body.lastName || employee.lastName,
+            position: req.body.position || employee.position,
+            bio: req.body.bio !== undefined ? req.body.bio : employee.bio
         })
 
         return res.json({

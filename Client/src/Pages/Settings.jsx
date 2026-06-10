@@ -4,21 +4,30 @@ import Loading from "../components/Loading"
 import { LockIcon } from "lucide-react"
 import ProfileForm from "../components/profileForm"
 import ChangePasswordModel from "../components/ChangePasswordModel"
+import api from "../api/axios"
+import { toast } from "react-hot-toast"
+import { useAuth } from "../context/auth.context"
 
 const Settings = () => {
   const[profile,setProfile] = useState(null)
   const[loading,setLoading] = useState(false)
   const [showPasswordModel,setShowPasswordModel] = useState(false)
 
+  const {user} = useAuth()
 const fetchProfile = async()=>{
-  setProfile(dummyProfileData)
-  setTimeout(()=>{
-    setLoading(false) 
-  },1000)
+  try{
+    const res = await api.get("/profile")
+  const profile = res.data
+  if(profile) setProfile(profile)
+  }catch(err){
+    toast.error("Failed to fetch profile data")
+  }finally{
+    setLoading(false)
+  }
 }
 useEffect(()=>{
   fetchProfile()
-},[])
+},[user])
 
 if(loading){
   return <Loading />

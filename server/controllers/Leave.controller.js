@@ -3,6 +3,7 @@
 
 import Employee from "../models/employee.js"
 import LeaveApplication from "../models/LeaveApplication.js"
+import { inngest } from "../inngest/index.js"
 
 export let createLeave = async (req, res) => {
     try {
@@ -58,7 +59,7 @@ export let createLeave = async (req, res) => {
         await inngest.send({
             name: "leave/pending",
             data: {
-                LeaveApplicationId: leave._id,
+                leaveApplicationId: leave._id,
             }
         })
 
@@ -90,6 +91,7 @@ export let getLeaves = async (req, res) => {
                 return {
                     ...obj,
                     id: obj._id.toString(),
+                    employee: obj.employeeId,
                     employeeId: obj.employeeId ? obj.employeeId._id.toString() : null,
                 }
             })

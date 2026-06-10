@@ -20,7 +20,7 @@ const autoCheckOut = inngest.createFunction(
         // get attendance record 
         const attendance = await Attendanse.findById(attendanceId);
 
-        if (!attendance?.CheckOut) {
+        if (!attendance?.checkOut) {
 
             const employee = await Employee.findById(employeeId);
 
@@ -47,9 +47,9 @@ const autoCheckOut = inngest.createFunction(
 
             attendance = await Attendanse.findById(attendanceId);
 
-            if (!attendance?.CheckOut) {
-                attendance.CheckOut = new Date(attendance.checkIn).getTime() + 4 * 60 * 60 * 1000;
-                attendance.workingHours = "4 Hours";
+            if (!attendance?.checkOut) {
+                attendance.checkOut = new Date(attendance.checkIn).getTime() + 4 * 60 * 60 * 1000;
+                attendance.workingHours = 4;
                 attendance.dayType = "Half Day";
                 attendance.status = "LATE";
                 await attendance.save();

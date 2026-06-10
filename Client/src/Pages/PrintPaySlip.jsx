@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react"
 import { useParams, useNavigate } from "react-router-dom"
-import { dummyPayslipData } from "../assets/assets"
+import api from "../api/axios"
 import { format } from "date-fns"
 import { Printer, ArrowLeft } from "lucide-react"
+import { toast } from "react-hot-toast"
 
 const PrintPaySlip = () => {
     const { id } = useParams()
@@ -10,11 +11,16 @@ const PrintPaySlip = () => {
     const [payslip, setPayslip] = useState(null)
 
     useEffect(() => {
-        // Find payslip by ID
-        const found = dummyPayslipData.find(p => p._id === id || p.id === id)
-        if (found) {
-            setPayslip(found)
+        const fetchPayslip = async () => {
+            try {
+                const res = await api.get(`/payslips/${id}`)
+                setPayslip(res.data)
+            } catch (error) {
+                toast.error("Failed to load payslip details")
+                console.error(error)
+            }
         }
+        fetchPayslip()
     }, [id])
 
     if (!payslip) {

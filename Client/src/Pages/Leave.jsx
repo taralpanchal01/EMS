@@ -19,7 +19,7 @@ const Leave = () => {
     try {
       const res = await api.get("/leaves")
       setLeaves(res.data.data || [])
-      if (res.data.employee?.isdeleted) {
+      if (res.data.employee?.isDeleted) {
         setIsDeleted(true)
       }
     } catch (err) {

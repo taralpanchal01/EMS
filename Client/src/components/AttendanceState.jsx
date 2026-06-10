@@ -4,6 +4,15 @@ const AttendanceState = ({ history }) => {
     const totalPresent = history.filter((h) => h.status === "PRESENT" || h.status === "LATE").length;
     const totalLate = history.filter((h) => h.status === "LATE").length;
 
+    const validHistory = history.filter((h) => h.checkOut != null && typeof h.workingHours === 'number');
+    const avgHrsNum = validHistory.length 
+        ? (validHistory.reduce((acc, curr) => acc + curr.workingHours, 0) / validHistory.length)
+        : 0;
+
+    const hrs = Math.floor(avgHrsNum);
+    const mins = Math.round((avgHrsNum - hrs) * 60);
+    const avgHrsStr = `${hrs}h ${mins}m`;
+
     const state = [
         {
             label: "Days Present", 
@@ -17,7 +26,7 @@ const AttendanceState = ({ history }) => {
         },
         {
             label: "Average Work hrs", 
-            value: "8.5 Hrs",
+            value: avgHrsStr,
             icon: ClockIcon
         }
     ];
