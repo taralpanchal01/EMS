@@ -1,53 +1,57 @@
-import { useState, createContext, useEffect, useContext } from "react";
-import api from "../api/axios";
+import { useState, createContext, useEffect, useContext, useCallback } from "react";
+import api, { setUnauthorizedHandler } from "../api/axios";
 
 const authContext = createContext(null)
 
 export function AuthProvider({ children }) {
-
     const [user, setUser] = useState(null)
-    const [token, setToken] = useState(localStorage.getItem("token") || null)
+    const [token, setToken] = useState(() => localStorage.getItem("token"))
     const [loading, setLoading] = useState(true)
 
-    const refresh = async()=>{
-        const storedToken = localStorage.getItem("token")
-        if(!storedToken){
-            setUser(null)
-            setToken(null)
-            setLoading(false)
-            return 
-        }
-        try {
-            const {data} = await api.get("/auth/session")
-            setUser(data.user)
-        } catch (error) {
-            localStorage.removeItem("token")
-            setToken(null)
-            setUser(null)
-        }finally{
-            setLoading(false)
-        }
-    }
-
-    useEffect(()=>{
-        refresh()
-    },[])
-
-    const login = async({email,password,role_type}) =>{
-        const {data} = await api.post("/auth/login",{email,password,role_type})
-        localStorage.setItem("token",data.token)
-        setToken(data.token)
-        setUser(data.user)
-        return data.user;
-    }
-
-    const logout = () =>{
+    const clearSession = useCallback(() => {
         localStorage.removeItem("token")
         setToken(null)
         setUser(null)
+    }, [])
+
+    const refresh = useCallback(async () => {
+        const storedToken = localStorage.getItem("token")
+        if (!storedToken) {
+            clearSession()
+            setLoading(false)
+            return
+        }
+        try {
+            const { data } = await api.get("/auth/session")
+            setUser(data.user)
+            setToken(storedToken)
+        } catch {
+            clearSession()
+        } finally {
+            setLoading(false)
+        }
+    }, [clearSession])
+
+    useEffect(() => {
+        // Any 401 from anywhere in the app drops us back to a logged-out state.
+        setUnauthorizedHandler(clearSession)
+        refresh()
+        return () => setUnauthorizedHandler(null)
+    }, [clearSession, refresh])
+
+    const login = async ({ email, password, role_type }) => {
+        const { data } = await api.post("/auth/login", { email, password, role_type })
+        localStorage.setItem("token", data.token)
+        setToken(data.token)
+        setUser(data.user)
+        return data.user
     }
 
-    const value={user,token,loading,login,logout,refresh}
+    const logout = useCallback(() => {
+        clearSession()
+    }, [clearSession])
+
+    const value = { user, token, loading, login, logout, refresh }
     return (
         <authContext.Provider value={value}>
             {children}
@@ -55,11 +59,11 @@ export function AuthProvider({ children }) {
     )
 }
 
-
-export function useAuth() { 
+// eslint-disable-next-line react-refresh/only-export-components -- hook ships with its provider
+export function useAuth() {
     const ctx = useContext(authContext)
-    if(!ctx){
-        throw new Error("useAuth must be used with in AuthProvider")
+    if (!ctx) {
+        throw new Error("useAuth must be used within an AuthProvider")
     }
     return ctx
 }

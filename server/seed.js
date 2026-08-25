@@ -1,45 +1,58 @@
 import dotenv from "dotenv"
+import crypto from "crypto"
 import { connectDB } from "./config/db.js"
 import bcrypt from "bcrypt"
 import User from "./models/User.js"
+import mongoose from "mongoose"
+
 dotenv.config()
 
-const TemporaryPassword = " "
-async function regitserAdmin() {
-    try{
-        const ADMIN_EMAIL = process.env.ADMIN_EMAIL
-        if(!ADMIN_EMAIL){
-            throw new Error("ADMIN_EMAIL not found")
+// A fresh random password each run, printed once. Never a hardcoded literal:
+// a checked-in default is a checked-in credential.
+const generatePassword = () => crypto.randomBytes(12).toString("base64url")
+
+async function registerAdmin() {
+    try {
+        const ADMIN_EMAIL = process.env.ADMIN_EMAIL?.trim()
+        if (!ADMIN_EMAIL) {
+            throw new Error("ADMIN_EMAIL is not set. Add it to server/.env before seeding.")
         }
-        if(ADMIN_EMAIL === "" ){
-            throw new Error("Please provide valid ADMIN_EMAIL")
+        if (!process.env.JWT_SECRET) {
+            throw new Error("JWT_SECRET is not set. Add it to server/.env before seeding.")
         }
-        
+
         await connectDB()
 
-        const existingAdmin = await User.findOne({email:process.env.ADMIN_EMAIL})
-        if(existingAdmin){
-            console.log("Admin already exists",existingAdmin.role)
+        const existingAdmin = await User.findOne({ email: ADMIN_EMAIL })
+        if (existingAdmin) {
+            console.log(`Admin already exists (${existingAdmin.email}, role ${existingAdmin.role}). Nothing to do.`)
+            await mongoose.connection.close()
             process.exit(0)
         }
 
-        const hashPassword = await bcrypt.hash(TemporaryPassword, 10);
+        const temporaryPassword = generatePassword()
+        const hashPassword = await bcrypt.hash(temporaryPassword, 10)
 
         const admin = await User.create({
-            email:process.env.ADMIN_EMAIL,
-            password:hashPassword,
-            role:"ADMIN"
+            email: ADMIN_EMAIL,
+            password: hashPassword,
+            role: "ADMIN",
         })
-        console.log("Admin created successfully",admin.role)
-        console.log("\n email : ",admin.email)
-        console.log("Admin password is : ",TemporaryPassword)
-        console.log("\n change the password after login.")
 
+        console.log("\nAdmin created successfully.")
+        console.log("  Email:    ", admin.email)
+        console.log("  Password: ", temporaryPassword)
+        console.log("\nThis password is shown once. Copy it now, then change it after your first login.\n")
+
+        await mongoose.connection.close()
         process.exit(0)
     }
-    catch(err){
-
+    catch (err) {
+        // Reported rather than swallowed, so a failed seed cannot look like a success.
+        console.error("Seeding failed:", err.message)
+        await mongoose.connection.close().catch(() => {})
+        process.exit(1)
     }
 }
 
-regitserAdmin()
+registerAdmin()
