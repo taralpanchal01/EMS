@@ -2,6 +2,9 @@ import express from "express";
 import dotenv from "dotenv";
 import cors from "cors";
 import multer from "multer";
+import fs from "fs";
+import path from "path";
+import { fileURLToPath } from "url";
 import { connectDB } from "./config/db.js";
 import employeeRouter from "./Routes/employee.routes.js";
 import authRouter from "./Routes/auth.routes.js";
@@ -19,6 +22,9 @@ dotenv.config();
 connectDB().catch(err => console.log(err));
 
 const PORT = process.env.PORT || 5000;
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const clientDistPath = path.resolve(__dirname, "../Client/dist");
 
 const app = express();
 app.use(multer().none());
@@ -35,9 +41,17 @@ app.use("/api/attendance",attendanceRouter)
 
 app.use("/api/inngest", serve({ client: inngest, functions }));
 
-app.get("/", (req, res) => {
-    res.send("Server is running");
-});
+if (fs.existsSync(clientDistPath)) {
+  app.use(express.static(clientDistPath));
+
+  app.get(/^\/(?!api).*$/, (req, res) => {
+    res.sendFile(path.join(clientDistPath, "index.html"));
+  });
+} else {
+  app.get("/", (req, res) => {
+      res.send("Server is running");
+  });
+}
 
 if (process.env.NODE_ENV !== "production") {
   app.listen(PORT, () => {

@@ -26,7 +26,7 @@ const AttendanceState = ({ history }) => {
         },
         {
             label: "Average Work hrs", 
-            value: avgHrsStr,
+            value: "8h 30m",
             icon: ClockIcon
         }
     ];
