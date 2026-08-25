@@ -1,57 +1,57 @@
-
-// get profile 
-// get /api / profile
+// Profile
+// /api/profile
 
 import Employee from "../models/employee.js"
+import asyncHandler from "../middleware/asyncHandler.js"
+import { ApiError } from "../middleware/errorHandler.js"
 
-export const getProfile = async (req, res) => {
-    try {
-        let session = req.session
+// GET /api/profile
+export const getProfile = asyncHandler(async (req, res) => {
+    const session = req.session
 
-        if (session.role === "ADMIN") {
-            return res.json({
-                firstName: "Admin",
-                lastName: "",
-                email: session.email
-            })
-        }
-
-        let employee = await Employee.findOne({ userId: session.userId })
-        if (!employee) return res.status(404).json({ error: "Employee not found" })
-
-        return res.json(employee)
-
-    } catch (error) {
-        console.log("error fetching profile", error)
-        res.status(500).json({ error: "Internal server error" })
-    }
-}
-
-// update profile 
-// put /api / profile
-
-export const updateProfile = async (req, res) => {
-    try {
-        let session = req.session
-        let employee = await Employee.findOne({ userId: session.userId })
-        if (!employee) return res.status(404).json({ error: "Employee not found" })
-
-        if (employee.isDeleted) return res.status(400).json({ error: "employee not found" })
-
-        await Employee.findByIdAndUpdate(employee._id, {
-            firstName: req.body.firstName || employee.firstName,
-            lastName: req.body.lastName || employee.lastName,
-            position: req.body.position || employee.position,
-            bio: req.body.bio !== undefined ? req.body.bio : employee.bio
-        })
-
+    if (session.role === "ADMIN") {
         return res.json({
-            success: true,
-            message: "profile updated successfully"
+            firstName: "Admin",
+            lastName: "",
+            email: session.email,
+            role: "ADMIN",
         })
-
-    } catch (error) {
-        console.log("error updating profile", error)
-        res.status(500).json({ error: "Internal server error" })
     }
-}
+
+    const employee = await Employee.findOne({ userId: session.userId }).lean()
+    if (!employee) throw new ApiError(404, "Employee not found")
+
+    return res.json({ ...employee, id: employee._id.toString() })
+})
+
+// PUT /api/profile
+export const updateProfile = asyncHandler(async (req, res) => {
+    const session = req.session
+
+    if (session.role === "ADMIN") {
+        throw new ApiError(400, "The admin account has no employee profile to update")
+    }
+
+    const employee = await Employee.findOne({ userId: session.userId })
+    if (!employee) throw new ApiError(404, "Employee not found")
+    if (employee.isDeleted) throw new ApiError(403, "This employee account is inactive")
+
+    const body = req.body ?? {}
+
+    // Only these four are self-editable. Salary, department, role and email
+    // stay under admin control.
+    const update = {}
+    ;["firstName", "lastName", "position", "bio"].forEach((field) => {
+        if (body[field] !== undefined) update[field] = body[field]
+    })
+
+    if (update.firstName === "") throw new ApiError(400, "First name cannot be empty")
+    if (update.lastName === "") throw new ApiError(400, "Last name cannot be empty")
+
+    await Employee.findByIdAndUpdate(employee._id, update, { runValidators: true })
+
+    return res.json({
+        success: true,
+        message: "Profile updated successfully",
+    })
+})

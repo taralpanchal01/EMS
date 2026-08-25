@@ -38,6 +38,9 @@ const payslipSchema = new mongoose.Schema({
 )
 
 
+// One payslip per employee per month; stops a double click creating two.
+payslipSchema.index({ employeeId: 1, month: 1, year: 1 }, { unique: true })
+
 let Payslip = mongoose.models.Payslip || mongoose.model("Payslip", payslipSchema);
 
 export default Payslip;

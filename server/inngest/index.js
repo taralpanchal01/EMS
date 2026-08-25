@@ -1,5 +1,5 @@
 import sendEmail from "../config/nodemailer.js";
-import Attendanse from "../models/attendanse.js"
+import Attendanse from "../models/attendance.js"
 import Employee from "../models/employee.js"
 import LeaveApplication from "../models/LeaveApplication.js"
 

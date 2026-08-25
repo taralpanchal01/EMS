@@ -11,21 +11,30 @@ const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
     tomorrow.setDate(tomorrow.getDate() + 1);
 
     const minDate = tomorrow.toISOString().split("T")[0]
-    const handleSubmit = async(e)=>{
-       setLoading(true)
-       const formData = new FormData(e.currentTarget)
-       const data = Object.fromEntries(formData.entries())
-       console.log(data)
-       try{
-        await api.post("/leaves", data)
-        onSuccess();
-        onClose()
-       }catch(err){
-        console.log(err)
-        toast.error(err.response?.data?.message || "Error applying for leave")
-       }
+    const handleSubmit = async (e) => {
+        // Without this the browser submits the form natively and reloads the
+        // page while the request below is still in flight.
+        e.preventDefault()
+        if (loading) return
 
-       
+        const data = Object.fromEntries(new FormData(e.currentTarget).entries())
+
+        if (new Date(data.endDate) < new Date(data.startDate)) {
+            toast.error("End date cannot be before the start date")
+            return
+        }
+
+        setLoading(true)
+        try {
+            await api.post("/leaves", data)
+            toast.success("Leave request submitted")
+            onSuccess?.()
+            onClose()
+        } catch (err) {
+            toast.error(err.response?.data?.message || "Could not submit your leave request")
+        } finally {
+            setLoading(false)
+        }
     }
     
     if(!open) return null
