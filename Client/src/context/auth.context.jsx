@@ -35,6 +35,7 @@ export function AuthProvider({ children }) {
     useEffect(() => {
         // Any 401 from anywhere in the app drops us back to a logged-out state.
         setUnauthorizedHandler(clearSession)
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- async session probe; state is set after await
         refresh()
         return () => setUnauthorizedHandler(null)
     }, [clearSession, refresh])

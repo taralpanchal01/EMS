@@ -25,8 +25,10 @@ const AttendanceState = ({ history }) => {
             icon: AlertCircleIcon
         },
         {
-            label: "Average Work hrs", 
-            value: "8h 30m",
+            label: "Average Work hrs",
+            // Was hardcoded to "8h 30m" while avgHrsStr, computed just above
+            // from the real records, went unused.
+            value: validHistory.length ? avgHrsStr : "--",
             icon: ClockIcon
         }
     ];
@@ -40,14 +42,14 @@ const AttendanceState = ({ history }) => {
                         <div className="absolute left-0 top-0 bottom-0 w-1 rounded-r-full bg-slate-300 group-hover:bg-indigo-500 transition-all duration-300" />
                         
                         {/* Icon Container */}
-                        <div className="p-3 bg-slate-50 rounded-xl group-hover:bg-indigo-50 transition-colors duration-300">
-                            <s.icon className="w-5 h-5 text-slate-500 group-hover:text-indigo-600 transition-colors duration-300 group-hover:scale-110 transition-transform duration-300" />
+                        <div className="p-3 bg-slate-50 dark:bg-slate-900 rounded-xl group-hover:bg-indigo-50 transition-colors duration-300">
+                            <s.icon className="w-5 h-5 text-slate-500 dark:text-slate-400 group-hover:text-indigo-600 transition-colors duration-300 group-hover:scale-110 transition-transform duration-300" />
                         </div>
 
                         {/* Text Content */}
                         <div>
-                            <h3 className="text-slate-500 font-medium mb-0.5 text-sm">{s.label}</h3>
-                            <p className="text-xl sm:text-2xl font-bold text-slate-800 group-hover:text-indigo-600 transition-colors duration-300">{s.value}</p>
+                            <h3 className="text-slate-500 dark:text-slate-400 font-medium mb-0.5 text-sm">{s.label}</h3>
+                            <p className="text-xl sm:text-2xl font-bold text-slate-800 dark:text-slate-100 group-hover:text-indigo-600 transition-colors duration-300">{s.value}</p>
                         </div>
                     </div>
                 ))
@@ -56,4 +58,4 @@ const AttendanceState = ({ history }) => {
     );
 };
 
-export default AttendanceState;
+export default AttendanceState;

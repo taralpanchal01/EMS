@@ -17,18 +17,26 @@ const ProfileForm = ({initialData, onSuccess}) => {
         setFormData({...formData, [e.target.name]: e.target.value})
     }
 
-    const handleSubmit = async(e)=>{
+    const handleSubmit = async (e) => {
       e.preventDefault()
+      if (loading) return
       setLoading(true)
-      const formData = new FormData(e.currentTarget)
-      try{
-        await api.put("/profile",formData)
+      try {
+        // Sends the controlled state as JSON. It previously built a local
+        // FormData that shadowed this state and posted multipart, which the
+        // API does not parse.
+        await api.put("/profile", {
+          firstName: formData.firstName,
+          lastName: formData.lastName,
+          position: formData.position,
+          bio: formData.bio,
+        })
         toast.success("Profile updated successfully")
         onSuccess?.()
-      }catch(err){
+      } catch (err) {
         toast.error(err.response?.data?.message || "Failed to update profile")
-      }finally{
-         setLoading(false)
+      } finally {
+        setLoading(false)
       }
     }
 

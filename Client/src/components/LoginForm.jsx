@@ -21,7 +21,7 @@ const LoginForm = ({ roll, title, subtitle }) => {
         setError("");
         setLoading(true);
         try{
-            const user = await login({email,password,role_type:roll.toUpperCase()});
+            await login({email,password,role_type:roll.toUpperCase()});
             toast.success("Login Success")
             navigate("/dashboard")
         }catch(err){

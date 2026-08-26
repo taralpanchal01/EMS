@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import Loading from "../components/Loading";
-import PaySlipsList from "../components/paySlips/paySlipsList";
-import GeneratePayslips from "../components/paySlips/generatePayslips";
+import PaySlipsList from "../components/paySlips/PaySlipsList";
+import GeneratePayslips from "../components/paySlips/GeneratePayslips";
 import { useAuth } from "../context/auth.context";
 import api from "../api/axios";
 import { toast } from "react-hot-toast";
@@ -19,8 +19,8 @@ const PaySlips = () => {
         const res =  await api.get("/payslips")
         setPaySlips(res.data.data || [])
       }
-      catch(err){
-        toast.error("Failed to fetch payslips data")
+      catch{
+        toast.error("Could not load payslips")
       }
       finally{
         setLoading(false)
@@ -28,14 +28,15 @@ const PaySlips = () => {
   },[])
 
   useEffect(()=>{
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- async fetch on mount; state is set after await, not synchronously
     fetchPaySlips()
   },[fetchPaySlips])
   
   useEffect(()=>{
     if(isAdmin) api.get("/employees").then((res)=>{
       setEmployees(res.data.filter((emp) => !emp.isDeleted)  || [])
-    }).catch((err)=>{
-      toast.error("Failed to fetch employee data")
+    }).catch(()=>{
+      toast.error("Could not load employees")
     })
   },[isAdmin])
 

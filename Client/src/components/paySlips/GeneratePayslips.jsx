@@ -1,60 +1,56 @@
 import { Plus, X } from "lucide-react"
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { toast } from "react-hot-toast"
 import api from "../../api/axios"
 
-const generatePayslips = ({ employees = [], onSuccess }) => {
+const idOf = (emp) => emp?.id || emp?._id || ""
+const now = new Date()
+
+const GeneratePayslips = ({ employees = [], onSuccess }) => {
     const [isOpen, setIsOpen] = useState(false)
     const [loading, setLoading] = useState(false)
 
     // Form states
     const [employeeId, setEmployeeId] = useState("")
-    const [month, setMonth] = useState(1)
-    const [year, setYear] = useState(2026)
+    const [month, setMonth] = useState(now.getMonth() + 1)
+    const [year, setYear] = useState(now.getFullYear())
     const [basicSalary, setBasicSalary] = useState("")
     const [allowances, setAllowances] = useState(0)
     const [deductions, setDeductions] = useState(0)
 
-    // Auto-fill basic salary and details when employee is selected or component loads
-    useEffect(() => {
-        if (employees && employees.length > 0) {
-            const defaultEmp = employees[0]
-            setEmployeeId(defaultEmp.id || defaultEmp._id)
-            setBasicSalary(defaultEmp.basicSalary || 0)
-            setAllowances(defaultEmp.allowances || 0)
-            setDeductions(defaultEmp.deductions || 0)
-        }
-    }, [isOpen, employees])
+    const applyEmployee = (emp) => {
+        setEmployeeId(idOf(emp))
+        setBasicSalary(emp?.basicSalary ?? 0)
+        setAllowances(emp?.allowances ?? 0)
+        setDeductions(emp?.deductions ?? 0)
+    }
+
+    // Seeded when the modal opens rather than from an effect, so it no longer
+    // discards the admin's selection whenever the employees array re-renders.
+    const openModal = () => {
+        if (employees.length > 0) applyEmployee(employees[0])
+        setIsOpen(true)
+    }
 
     const handleEmployeeChange = (e) => {
         const empId = e.target.value
-        setEmployeeId(empId)
-        const emp = employees.find(x => (x.id || x._id) === empId)
-        if (emp) {
-            setBasicSalary(emp.basicSalary || 0)
-            setAllowances(emp.allowances || 0)
-            setDeductions(emp.deductions || 0)
-        }
+        const emp = employees.find((x) => idOf(x) === empId)
+        if (emp) applyEmployee(emp)
+        else setEmployeeId(empId)
     }
 
     const handleSubmit = async (e) => {
         e.preventDefault()
+        if (loading) return
         setLoading(true)
-        const formData = new FormData(e.currentTarget)
-        const data = Object.fromEntries(formData.entries())
-        
-        // Calculate netSalary
-        const basic = parseFloat(basicSalary) || 0
-        const allow = parseFloat(allowances) || 0
-        const deduct = parseFloat(deductions) || 0
-        data.netSalary = basic + allow - deduct
-        
-        console.log("Form Data:", data)
+        const data = Object.fromEntries(new FormData(e.currentTarget).entries())
+
         try{
+            // netSalary is derived server-side; sending it is unnecessary.
             await api.post("/payslips",data)
             setIsOpen(false)
             toast.success("Payslip generated successfully!")
-            if(onSuccess) onSuccess() 
+            if(onSuccess) onSuccess()
         }
         catch(err){
             toast.error(err.response?.data?.message || "Failed to generate payslip")
@@ -66,7 +62,7 @@ const generatePayslips = ({ employees = [], onSuccess }) => {
 
     if (!isOpen) return (
         <button
-            onClick={() => setIsOpen(true)}
+            onClick={openModal}
             className="btn-primary flex items-center gap-2 cursor-pointer"
         >
             <Plus className="w-4 h-4" />
@@ -217,4 +213,4 @@ const generatePayslips = ({ employees = [], onSuccess }) => {
     )
 }
 
-export default generatePayslips
+export default GeneratePayslips

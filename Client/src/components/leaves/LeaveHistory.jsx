@@ -21,14 +21,14 @@ const LeaveHistory = ({ isAdmin, leaves = [], onUpdate }) => {
     }
   return (
     <div className="card overflow-hidden">
-            <div className="px-6 py-4 border-b border-slate-100 ">
+            <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-700/70 ">
                 <h3>Recent Activites</h3>
             </div>
             <div className="overflow-x-auto ">
                 <table className="table-modern ">
                     <thead>
                         <tr>
-                            {isAdmin && <th className="px-6 py-4 text-left text-sm font-semibold text-slate-500 ">Employee</th>}
+                            {isAdmin && <th className="px-6 py-4 text-left text-sm font-semibold text-slate-500 dark:text-slate-400 ">Employee</th>}
                             <th>Type</th>
                             <th>Dates</th>
                             <th>Reasons</th>
@@ -49,10 +49,10 @@ const LeaveHistory = ({ isAdmin, leaves = [], onUpdate }) => {
                             leaves.map((h)=>{
                                 return (    
                                     <tr key={h._id}>
-                                        {isAdmin && <td className="px-6 py-4 text-sm text-slate-600">{h.employee?.firstName} {h.employee?.lastName}</td>}
-                                        <td className="px-6 py-4 text-sm text-slate-600"><span>{h.leaveType}</span> </td>
-                                        <td className="px-6 py-4 text-sm text-slate-500">{format(new Date(h.startDate),"MMM dd")} - {format(new Date(h.endDate),"MMM dd")}</td>
-                                        <td className="px-6 py-4 max-w-xs truncate text-sm text-slate-500">{h.reason}</td>
+                                        {isAdmin && <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-300">{h.employee?.firstName} {h.employee?.lastName}</td>}
+                                        <td className="px-6 py-4 text-sm text-slate-600 dark:text-slate-300"><span>{h.leaveType}</span> </td>
+                                        <td className="px-6 py-4 text-sm text-slate-500 dark:text-slate-400">{format(new Date(h.startDate),"MMM dd")} - {format(new Date(h.endDate),"MMM dd")}</td>
+                                        <td className="px-6 py-4 max-w-xs truncate text-sm text-slate-500 dark:text-slate-400">{h.reason}</td>
                                         <td className="px-6 py-4 text-sm"><span className={`badge ${h.status === "APPROVED"? "badge-success" : h.status === "REJECTED"? "badge-danger" : "badge-warning"}`}>
                                             {h.status}</span> </td>
                                            {

@@ -40,14 +40,14 @@ const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
     if(!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm" onClick={onClose}>
-        <div className="relative bg-white rounded-2xl shadow-2xl w-full max-w-lg animate-fade-in " onClick={(e)=> e.stopPropagation()}>
+        <div className="relative bg-white dark:bg-slate-800 rounded-2xl shadow-2xl w-full max-w-lg animate-fade-in " onClick={(e)=> e.stopPropagation()}>
             {/* header  */}
             <div className="flex items-center justify-between p-6 pb-0">
                 <div>
-                    <h2 className="text-2xl font-bold text-slate-800">Apply for Leave</h2>
-                    <p className="text-sm text-slate-600">Submit your leave request</p>
+                    <h2 className="text-2xl font-bold text-slate-800 dark:text-slate-100">Apply for Leave</h2>
+                    <p className="text-sm text-slate-600 dark:text-slate-300">Submit your leave request</p>
                 </div>
-                <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 transition-colors text-slate-400 hover:text-slate-600">
+                <button onClick={onClose} className="p-2 rounded-lg hover:bg-slate-100 dark:bg-slate-700/50 transition-colors text-slate-400 hover:text-slate-600 dark:text-slate-300">
                     <X className="w-5 h-5" />
                 </button>
             </div>
@@ -55,7 +55,7 @@ const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
             <form className="p-6 space-y-5" onSubmit={handleSubmit}>
                 {/* leave type  */}
                 <div>
-                    <label htmlFor="" className="flex items-center gap-2 text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="" className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                         <FileText className="w-4 h-4 text-slate-400" />
                         <span>Leave Type</span>
                     </label>
@@ -67,24 +67,24 @@ const ApplyLeaveModel = ({open, onClose, onSuccess}) => {
                 </div>
                 {/* duration */}
                 <div>
-                    <label htmlFor="" className="flex items-center gap-2 text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="" className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                         <CalendarDays className="w-4 h-4 text-slate-400" />
                         <span>Leave Duration</span>
                     </label>
                     <div className="grid grid-cols-2 gap-4">
                         <div>
-                            <label htmlFor="" className="text-sm text-slate-600 mb-1">From</label>
+                            <label htmlFor="" className="text-sm text-slate-600 dark:text-slate-300 mb-1">From</label>
                             <input type="date" name="startDate" min={minDate} required className="w-full" />
                         </div>
                         <div>
-                            <label htmlFor="" className="text-sm text-slate-600 mb-1">To</label>
+                            <label htmlFor="" className="text-sm text-slate-600 dark:text-slate-300 mb-1">To</label>
                             <input type="date" name="endDate" min={minDate} required className="w-full" />
                         </div>
                     </div>
                 </div>  
                 {/* reason */}
                 <div>
-                    <label htmlFor="" className="flex items-center gap-2 text-sm font-medium text-slate-700 mb-2">
+                    <label htmlFor="" className="flex items-center gap-2 text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">
                         <FileText className="w-4 h-4 text-slate-400" />
                         <span>Reason</span>
                     </label>

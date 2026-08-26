@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
-import { href, Link, useLocation } from "react-router-dom";
-import { dummyProfileData } from "../assets/assets";
+import { Link, useLocation } from "react-router-dom";
 import {CalendarIcon, DollarSignIcon, FileTextIcon, LayoutGridIcon, MenuIcon, SettingsIcon, UserIcon, XIcon, ChevronRight, LogOut, Sun, Moon, Loader2} from 'lucide-react'
 import { useAuth } from "../context/auth.context";
 import api from "../api/axios";
@@ -8,7 +7,6 @@ import api from "../api/axios";
 const SideBar = () => {
     const {user,loading,logout} = useAuth();
     const {pathname} = useLocation();
-    console.log(pathname);
     
     const [theme, setTheme] = useState(localStorage.getItem('theme') || 'light');
     const [username, setUsername] = useState("");
@@ -54,16 +52,20 @@ const SideBar = () => {
     };
 
     useEffect(()=>{
+        let cancelled = false;
         api.get('/profile').then(({data})=>{
-            if(data.firstName){
+            if(!cancelled && data.firstName){
                 setUsername(`${data.firstName} ${data.lastName || ""}`.trim());
             }
-        })
+        }).catch(()=>{
+            // A failed profile lookup just leaves the name blank; the 401
+            // interceptor handles an expired session.
+        });
+        return ()=>{ cancelled = true };
     },[]);
 
-    useEffect(()=>{
-        setMobileOpen(false);
-    },[pathname]);
+    // The mobile drawer closes from the link that caused the navigation
+    // (see closeMobile below) rather than from an effect watching pathname.
 
     const sideBarContent =(
         <>
@@ -102,7 +104,7 @@ const SideBar = () => {
                 </div>
                 {loading ? (
                     <div className="flex items-center gap-2 text-slate-300">
-                        <Loader2Icon className="animate-spin w-4 h-4" />
+                        <Loader2 className="animate-spin w-4 h-4" />
                         <span className="text-sm">Loading...</span>
                         
                     </div>
@@ -111,7 +113,7 @@ const SideBar = () => {
                         const Icon = item.icon;
                         const isActive = pathname === item.href;
                         return (
-                            <Link to={item.href} key={item.name} className={`relative flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 ${
+                            <Link to={item.href} key={item.name} onClick={() => setMobileOpen(false)} className={`relative flex items-center justify-between px-4 py-3 rounded-xl transition-all duration-200 ${
                                 isActive ? "bg-indigo-950/50 text-indigo-200" : "text-slate-300 hover:bg-white/5 hover:text-white"
                             }`}>
                                 {/* Active Left Indicator */}
